@@ -144,3 +144,13 @@ val amorphousRecipe: CRecipe = CRecipeImpl(
   type = CRecipeType.AMORPHOUS
 )
 ```
+
+# Register recipes
+　定義した CRecipe を CustomCrafter を通してプレイヤーに提供出来るようにするには、 [CustomCrafterAPI#registerRecipe](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/register-recipe.html) から登録する必要があります。  
+  
+これは名前の通り CustomCrafter にレシピを登録するものであり、[Event ページ]() にも記載されているようにキャンセル可能イベントであるため CustomCrafterAPI を利用している他のプラグインからのキャンセルにより完了できない可能性があります。  
+
+# Unregister recipes
+　レシピの登録と同じように、 [CustomCrafterAPI#unregisterRecipe](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/unregister-recipe.html) では登録を解除することができます。  
+  
+この関数も同じようにキャンセル可能イベントであるため、何かしらの理由によってキャンセルされた場合はレシピは削除されず、引き続き利用可能になります。  
