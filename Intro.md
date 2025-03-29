@@ -27,10 +27,9 @@ Minecraft 標準のアイテムの種類だけを参照する単純なレシピ�
 「成果物」と「アイテムの配置」に関してはそれぞれ ResultSupplier と CoordinateComponent というクラスが用意されているので、それらを利用して組み立てることになります。  
   
 各要素の実装に関するページへのリンクはこちら
-- [素材]()
-- [アイテムの配置]()
-- [成果物]()
-- [レシピ]()
+- [素材](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Material)
+- [アイテムの配置 / レシピ](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Recipe)
+- [成果物](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Result)
 
 # Implementation of extra elements
 　上記のセクションで紹介した通り、CustomCrafter にはアイテム作成時などにより高度な処理をするために利用可能な様々な仕組みが用意されています。  
