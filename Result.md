@@ -6,7 +6,9 @@ ResultSupplier は func という名前のフィールド関数を持ち、そ�
 
 また、ResultSupplier.Config の `list` は、この ResultSupplier が実行されるまでに収集した他の ResultSupplier から提供された全てのアイテムを含んだ変更可能リストであり、特定のアイテムを削除したりすることができます。  
 
-Example Code
+---
+
+Example Code 1
 ```kotlin
 val result = ResultSupplier { config ->
   if (config.crafterID == UUID.fromString("069a79f4-44e9-4726-a5be-fca90e38aaf5")) {
@@ -15,6 +17,58 @@ val result = ResultSupplier { config ->
   }  else emptyList()
 }
 ```
+  
+---
+Example Code 2  
+  
+`ResultSupplier.Config` の `shiftClicked` と `calledTimes` を無視して、1 回のクラフトで指定した ItemStack を 1 度だけ与えたい場合には [ResultSupplier#single](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter.api.object.result/-result-supplier/-companion/single.html) を利用することができます。  
+```kotlin
+val result = ResultSupplier.single(
+  ItemStack(Material.ENCHANTED_GOLDEN_APPLE)
+)
+```
+ 
+Example Code 2-1
+```kotlin
+val result = ResultSupplier.single(
+  ItemStack(Material.ENCHANTED_GOLDEN_APPLE)
+)
+
+val recipe: CRecipe = CRecipeImpl(
+  name = "better golden apple recipe",
+  items = mapOf(
+    CoordinateComponent(0, 0) to CMatterImpl.single(Material.APPLE),
+    CoordinateComponent(1, 0) to CMatterImpl.single(Material.GOLD_INGOT)
+  ),
+  results = listOf(result),
+  type = CRecipeType.NORMAL
+)
+```
+上記のレシピに対して以下のような入力アイテムがあり、クラフターが Shift をクリックしながらクラフトしたとき、
+```kotlin
+val input: Map<CoordinateComponent, ItemStack> = mapOf(
+  CoordinateComponent(0, 0) to ItemStack(Material.APPLE, 64),
+  CoordinateComponent(1, 0) to ItemStack(Material.GOLD_INGOT, 32)
+)
+```
+ResultSupplier.Config の shiftClicked と calledTimes はそれぞれ以下のようになります。
+- shiftClicked = true
+- calledTimes = 32
+  
+しかし ResultSupplier#single によって作成された ResultSupplier はshiftClicked と calledTimes を考慮しないため提供されるアイテムは 個数 1 の ENCHANTED_GOLDEN_APPLE になります。  
+
+---
+
+Example Code 3  
+
+`ResultSupplier.Config` の `shiftClicked` と `calledTimes` の呼び出し回数を考慮しつつアイテムを渡す処理を組み立てるには [ResultSupplier#timesSingle](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter.api.object.result/-result-supplier/-companion/times-single.html) を利用することができます。  
+```kotlin
+val result = ResultSupplier.timesSingle(
+  ItemStack(Material.ENCHANTED_GOLDEN_APPLE)
+)
+```
+  
+Example Code 2-1 のレシピの result を上記の Example Code 3 のものに置き換えて同じ入力を与えると、 shiftClicked と calledTimes を考慮するので ResultSupplier は個数 32 の ENCHANTED_GOLDEN_APPLE を提供します。
 
 # ResultSupplier.Config
 ResultSupplier.Config は ResultSupplier で利用可能なクラフト時の情報を渡すデータクラスです。  
