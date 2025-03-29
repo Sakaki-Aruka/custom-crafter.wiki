@@ -68,7 +68,7 @@ ooooxx
 なお、この要素はオプショナルなため null に設定することも可能です。  
 その場合、レシピは作成者に対して成果物を提供しません。  
   
-詳細は当 Wiki の [Result ページ](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Result-of-custom-recipe)に掲載しています。
+詳細は当 Wiki の [Result ページ](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Result)に掲載しています。
 
 ### containers, filters
 詳細は当 Wiki の [Implementation of extra elements]() ページに記載しています。
