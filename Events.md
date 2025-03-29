@@ -21,7 +21,7 @@ class RegisterRecipeListener(): Listener {
 Example Code 2
 ```kotlin
 // レシピ登録解除イベントをリッスンし、定型レシピの登録解除のみキャンセルする。
-class UnregisterRecipeListener(): Listner {
+class UnregisterRecipeListener(): Listener {
   @EventHandler
   fun UnregisterCustomRecipeEvent.onUnregister() {
     if (this.recipe.type == CRecipeType.NORMAL) {
