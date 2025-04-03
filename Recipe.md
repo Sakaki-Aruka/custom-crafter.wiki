@@ -71,7 +71,7 @@ ooooxx
 詳細は当 Wiki の [Result ページ](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Result)に掲載しています。
 
 ### containers, filters
-詳細は当 Wiki の [Implementation of extra elements]() ページに記載しています。
+詳細は当 Wiki の [Implementation of extra elements](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements) ページに記載しています。
 
 ## Methods
 CRecipe の実装クラスは以下のメソッドを実装する必要があります。  
