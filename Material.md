@@ -32,7 +32,7 @@ candidate = setOf(Material.STONE, Material.COBBLESTONE)
 ## predicates
 [CMatterPredicate](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter.api.object.matter/-c-matter-predicate/index.html) クラスの集合で、上記のフィールドによる検査に加えて、独自の検査内容を記述することができます。  
 この要素はオプショナルなため、null を指定することも可能です。
-詳細は当 Wiki の [Implementation of extra elements]() ページに記載されています。  
+詳細は当 Wiki の [Implementation of extra elements](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements) ページに記載されています。  
 
 # Default implementation classes of CMatter
 　CustomCrafter は CMatter インターフェースを実装したクラスを標準でいくつか実装しています。  
