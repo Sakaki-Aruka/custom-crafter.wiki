@@ -5,7 +5,7 @@
 デフォルトの実装クラスで [CRecipeImpl](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter.api.object.recipe/-c-recipe-impl/index.html) が用意されていますが、複雑な処理を行いたい場合には以下のフィールドとメソッドを実装したクラスを用いなければいけません。  
   
 v5.0.10 より自動クラフト機能が追加され、CRecipe インターフェースを継承した AutoCraftRecipe インターフェースが登場しました。  
-自動クラフト機能でカスタムレシピを提供するには、AutoCraftRecipe インターフェースの実装クラスを利用する必要があります。自動クラフトレシピは通常のレシピとしても機能させることができ、その場合の機能はこのページに記載されている通りの働きをします。特化したについては本 Wiki の AutoCraftRecipe ページをご覧ください。  
+自動クラフト機能でカスタムレシピを提供するには、AutoCraftRecipe インターフェースの実装クラスを利用する必要があります。また、自動クラフトレシピは通常のレシピとしても機能させることができます。
 
 
 ## Fields
@@ -101,8 +101,41 @@ CRecipeImpl における実装は以下の通りです。
     }
 ```
 
-# Default implementation class of CRecipe
+# AutoCraftRecipe
+AutoCraftRecipe は CRecipe に自動クラフト向けの機能を追加したインターフェースになります。  
+実装クラスでは以下のプロパティを持つ必要があります。   
+- autoCraftID: UUID
+- autoCraftDisplayItemProvider: (Player) -> ItemStack
+- autoCraftResults: List\<ResultSupplier>?
+- autoCraftContainers: List\<CRecipeContainer>?
+
+(ただし autoCraftID については v5.0.10-1 の次期バージョンにて削除される可能性があります)  
+### autoCraftID
+自動クラフトレシピを示す UUID であり、以下の制約をもちます
+-  レシピの内容が変更されない限り、毎回同一の UUID でなければいけない
+- レシピの内容が変更された場合は UUID を変更しなければならない。ただし上記の同一 UUID の制約も同時に満たさなければならない
+  
+ 先にも書かれている通り、このプロパティは v5.0.10-1 の次期バージョンにおいて比較的速やかに削除される予定です。  
+次期バージョンでは手動での ID 割り振りが廃止され、 CustomCrafterAPI 内部で自動割り振りと識別が行われるようになります。  
+
+### autoCraftDisplayItemProvider
+ 自動レシピをブロックへ登録する際にアイコンとして表示されるアイテムを提供するラムダ式です。  
+ Player を引数にもち、 ItemStack を返す必要があります。  
+ ItemStack#empty を提供することは可能ですが、識別性の観点から推奨しません。
+
+### autoCraftResults
+自動クラフトのときにのみ実行される `ResultSupplier` のリストです。  
+自動クラフト時は `CRecipe#results` が実行されないため、ここから成果物が提供されます。  
+`ResultSupplierConfig` にはその実装クラスのうち、自動クラフト向けコンフィグである `ResultSupplier.AutoCraftConfig` が提供されます。 
+
+### autoCraftContainers
+自動クラフトのときにのみ実行される `CRecipeContainer` のリストです。  
+自動クラフト時は `CRecipeContainer#containers` が実行されないため、後処理などをここから実行する必要があります。  
+Predicate と Consumer には `AutoCraftPredicate` と `AutoCraftConsumer` を利用する必要があります。
+
+# Default implementation class of CRecipe, AutoCraftRecipe
 CustomCrafter は CRecipe インターフェースを実装した CRecipeImpl を用意しています。  
+また自動クラフト向けには AutoCraftRecipe インターフェースを実装した AutoCraftRecipeImpl を用意しています。
 
 定形、不定形レシピの組み立ての例を以下に示します。  
 ## CRecipeType.NORMAL
@@ -134,6 +167,7 @@ val normalRecipe: CRecipe = CRecipeImpl(
   items = CoordinateComponent.square(3)
       .map { c -> c to CMatterImpl.single(Material.STONE) }
       .toMap(),
+  results = listOf(ResultSupplier.timesSingle(ItemStack(Material.COMMAND_BLOCK))),
   type = CRecipeType.NORMAL
 )
 ```
@@ -146,7 +180,24 @@ val amorphousRecipe: CRecipe = CRecipeImpl(
   items = CustomCrafterAPI.getRandomNCoordinates(8)
       .map { c -> c to CMatterImpl.single(Material.STONE) }
       .toMap(),
+  results = listOf(ResultSupplier.timesSingle(ItemStack(Material.COMMAND_BLOCK))),
   type = CRecipeType.AMORPHOUS
+)
+```
+
+## AutoCraftRecipe Example
+```kotlin
+val autoCraftRecipe: CRecipe = AutoCraftRecipeImpl(
+  name = "autoCraftRecipe",
+  items = CoordinateComponent.square(3)
+	  .map { c- > c to CMatterImpl.single(Material.STONE) }
+	  .toMap(),
+	type = CRecipeType.NORMAL,
+	autoCraftID = UUID.fromString("31d1f74c-7e9b-48f9-8ede-c56ec4859b5f"), // 次期バージョンで廃止予定
+	autoCraftDisplayItemProvider = { _ -> ItemStack(Material.COMMAND_BLOCK).apply { 
+	  itemMeta = itemMeta.apply { displayName = Component.text("POWER OF STONES") }
+  } },
+  autoCraftResults = listOf(ResultSupplier.timesSingle(ItemStack(Material.COMMAND_BLOCK)))
 )
 ```
 
