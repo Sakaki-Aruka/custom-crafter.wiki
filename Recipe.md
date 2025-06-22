@@ -1,7 +1,12 @@
+
 # CRecipe
 　CustomCrafter におけるレシピは [CRecipe](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe/index.html) の実装クラスが用いられます。  
   
 デフォルトの実装クラスで [CRecipeImpl](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter.api.object.recipe/-c-recipe-impl/index.html) が用意されていますが、複雑な処理を行いたい場合には以下のフィールドとメソッドを実装したクラスを用いなければいけません。  
+  
+v5.0.10 より自動クラフト機能が追加され、CRecipe インターフェースを継承した AutoCraftRecipe インターフェースが登場しました。  
+自動クラフト機能でカスタムレシピを提供するには、AutoCraftRecipe インターフェースの実装クラスを利用する必要があります。自動クラフトレシピは通常のレシピとしても機能させることができ、その場合の機能はこのページに記載されている通りの働きをします。特化したについては本 Wiki の AutoCraftRecipe ページをご覧ください。  
+
 
 ## Fields
 ```kotlin
