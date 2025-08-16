@@ -76,3 +76,31 @@ class CreateCustomItemEventListener(): Listener {
   }
 }
 ```
+
+# CustomCrafterAPIPropertiesChangeEvent
+CustomCrafterAPI の変更可能なプロパティが変更された場合にのみ発行されます。  
+変更前の値と変更後の値を含みます。  
+
+- `propertyName: String`: プロパティの名前
+- `old: Property<T>`: 変更前の値 (T 型)
+- `new: Property<T>`: 変更後の値 (T 型)
+
+`old` や `new` といった `Property<T>` 型の変数から値を安全に取得するには `PropertyKey<T>` で既に定義されているキーを利用する必要があります。([Property<T>.getOrNull()](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter.api.event/-custom-crafter-a-p-i-properties-change-event/-property/get-or-null.html?query=fun%20%3CS%3E%20getOrNull(key:%20CustomCrafterAPIPropertiesChangeEvent.PropertyKey%3CS%3E):%20S?) /  [PropertyKey<T> (KDoc)](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter.api.event/-custom-crafter-a-p-i-properties-change-event/-property-key/-companion/index.html))
+
+Example Code
+```kotlin
+// Custom Crafter のインターフェースを開くために設置するブロックの種類が変更されたことをコンソールに出力する
+class APIPropertiesChangeListener(): Listener {
+    @EventHandler
+    fun <T> CustomCrafterAPIPropertiesChangeEvent<T>.onChange() {
+        val key = CustomCrafterAPIPropertiesChangeEvent.PropertyKey.BASE_BLOCK
+        if (this.propertyName != key.propertyName) {
+            return
+        }
+        val type: Material = this.new.getOrNull(key) ?: return
+        println("Custom Crafter のベースブロックが ${type.name} に変更されました！")
+    }
+}
+```
+
+
