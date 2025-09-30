@@ -74,66 +74,30 @@ ResultType は NOT_REQUIRED, FAILED, SUCCESS のいずれかであり、ペア�
 ## Intro
 　CRecipeContainer はアイテム作成時に実行される関数を持ちます。  
 ResultSupplier もアイテム作成時に実行される関数ではありますが、提供される要素や実行条件を細かく指定することができる点が異なります。  
+通常レシピ用の `CRecipeContainer` と自動クラフトレシピ用の `CAutoCraftRecipeContainer` が存在します。  
 
 ## Impl
-CRecipeContainer は条件と実行する関数の組み合わせのリストをフィールドに持ちます。  
+CRecipeContainer / CAutoCraftRecipeContainer は条件と実行する関数の組み合わせのリストをフィールドに持ちます。  
 ```kotlin
 data class CRecipeContainer(
-  val consumers: List<Pair<Predicate, Consumer>>
+    val predicate: (Context) -> Boolean,
+    val consumer: (Context) -> Unit
+)
+```   
+
+条件となる `predicate` が実行され、その結果が true であれば consumer が実行され、 false のときは consumer は実行されません。  
+predicate と consumer は同じ Context を受け取り Boolean と Unit を返すラムダ関数です。  
+Context のフィールドは CRecipeContainer.Context と CAutoCraftRecipeContainer.Context で異なります。  
+
+```kotlin
+// Example Code
+val container = CRecipeContainer(
+    predicate: { ctx -> ctx.userID.toString() == "069a79f4-44e9-4726-a5be-fca90e38aaf5" }, // only 'Notch'
+    consumer: { ctx ->
+        Bukkit.getPlayer(ctx.userID)?.giveExpLevels(100)
+    }
 )
 ```  
-この `Predicate` と `Consumer` は Java の関数型インターフェースではなく、 CRecipeContainer 内に定義されている(マーカー)インターフェースです。(v5.0.10-1 からインターフェースへ変更されました。)  
-Predicate と Consumer にはそれぞれ NormalPredicate/Consumer と AutoCraftPredicate/Consumer という実装クラスが存在します。  
-これらは名前の通り、通常レシピに適用可能な NormalPredicate/Consumer と、自動化レシピ(AutoCraftRecipe) の `autoCraftContainers` にのみ適用可能な AutoCraftPredicate/Consumer というような区別をされています。  
-それらはすべて関数型のプロパティを持ちますが、実行時に提供される値の型が異なります。
-
-### CRecipeContainer.NormalPredicate
-NormalPredicate は NormalConsumer を実行するための条件の判定結果を返す関数をプロパティにもつクラスです。  
-以下の引数を取り、それらを利用して Boolean を返すように実装します。  
-- crafterID: UUID
-- relate: MappedRelation
-- mapped: Map<CoordinateComponent, ItemStack>
-- list: MutableList\<ItemStack>
-  
-実装例  
-```kotlin
-val predicate = CRecipeContainer.NormalPredicate { crafterID, relate, mapped, list ->
-  crafterID.toString() == "069a79f4-44e9-4726-a5be-fca90e38aaf5"
-}
-```
-  
-関数を実行するのに条件を持たせず、常に実行したい場合は `Consumer.True` を利用することができます。  
-```kotlin
-val predicate = CRecipeContainer.NormalPredicate.True
-/*
- * Predicate.True equals Predicate { _, _, _, _ -> true }
- */
-```
-
-### CRecipeContainer.NormalConsumer
-NormalConsumer は実行する関数本体です。  
-NormalPredicate と同じ引数を取り、戻り値は持ちません。  
-
-### CRecipeContainer.AutoCraftPredicate
-AutoCraftPredicate は AutoCraftConsumer を実行するための条件の判定結果を返す関数をプロパティにもつクラスです。  
-以下の引数を取り、それらを利用して Boolean を返すように実装します。
-- Block: この Predicate を格納する自動クラフトレシピが実行されたブロック
-- MappedRelation: レシピと入力の対応 (座標のみ)
-- Map<CoordinateComponent, ItemStack>: 座標と実際のアイテムの対応
-- MutableList\<ItemStack>: この条件の判定を行うまでに ResultSupplier によって提供された成果物の可変リスト
-
-実装例
-```kotlin
-val predicate = CRecipeContainer.AutoCraftPredicate { block, _, _, _ ->
-  block.location.blockX == 0
-  && block.location.blockY == 0
-  && block.location.blockZ == 0
-}
-```
-
-### CRecipeContainer.AutoCraftConsumer
-AutoCraftConsumer は AutoCraftPredicate とペアとなり実行される関数本体です。  
-AutoCraftPredicate と同じ型の引数を取り、戻り値を持ちません。
 
 
 # CMatterPredicate
