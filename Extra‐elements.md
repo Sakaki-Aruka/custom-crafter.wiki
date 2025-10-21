@@ -74,10 +74,10 @@ ResultType は NOT_REQUIRED, FAILED, SUCCESS のいずれかであり、ペア�
 ## Intro
 　CRecipeContainer はアイテム作成時に実行される関数を持ちます。  
 ResultSupplier もアイテム作成時に実行される関数ではありますが、提供される要素や実行条件を細かく指定することができる点が異なります。  
-通常レシピ用の `CRecipeContainer` と自動クラフトレシピ用の `CAutoCraftRecipeContainer` が存在します。  
+通常レシピ用の `CRecipeContainer` が存在します。  
 
 ## Impl
-CRecipeContainer / CAutoCraftRecipeContainer は条件と実行する関数の組み合わせのリストをフィールドに持ちます。  
+CRecipeContainer は条件と実行する関数の組み合わせのリストをフィールドに持ちます。  
 ```kotlin
 data class CRecipeContainer(
     val predicate: (Context) -> Boolean,
@@ -87,7 +87,6 @@ data class CRecipeContainer(
 
 条件となる `predicate` が実行され、その結果が true であれば consumer が実行され、 false のときは consumer は実行されません。  
 predicate と consumer は同じ Context を受け取り Boolean と Unit を返すラムダ関数です。  
-Context のフィールドは CRecipeContainer.Context と CAutoCraftRecipeContainer.Context で異なります。  
 
 ```kotlin
 // Example Code
