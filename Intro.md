@@ -36,14 +36,14 @@ Minecraft 標準のアイテムの種類だけを参照する単純なレシピ�
 主なものとしてはアイテム作成時に実行される関数である CRecipeContainer や、アイテムが一致するかどうかの判定を独自に作成することができる CRecipeFilter などがあります。  
   
 各要素の実装に関するページへのリンクはこちら
-- [アイテム作成時の関数(CRecipeContainer)]()
-- [アイテムの判定フィルタ(CRecipeFilter)]()
+- [アイテム作成時の関数(CRecipeContainer)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements#crecipecontainer)
+- [アイテムの判定フィルタ(CRecipeFilter)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements#crecipefilter)
 
 # Events
 　CustomCrafter はレシピを構成する要素以外にも、様々なイベントを提供しています。  
 これらは Bukkit の Event を実装するクラスのため、Minecraft のイベントリスナーを実装するときと同じような形でリスナーを作成することができます。  
 v5.0.8 では以下のイベントを提供しています。イベントの種類に関しては今後のアップデートによって追加される可能性があります。  
-- [レシピの登録]()
-- [レシピの登録解除]()
-- [レシピ作成直前(キャンセル可)]()
-- [レシピ作成]()
+- [レシピの登録](https://github.com/Sakaki-Aruka/custom-crafter/wiki/CustomCrafter-API#registerrecipe)
+- [レシピの登録解除](https://github.com/Sakaki-Aruka/custom-crafter/wiki/CustomCrafter-API#registerrecipe)
+- [レシピ作成直前(キャンセル可)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events#precreatecustomitemevent)
+- [レシピ作成](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events#createcustomitemevent)
