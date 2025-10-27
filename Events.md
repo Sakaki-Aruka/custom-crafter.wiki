@@ -9,12 +9,12 @@ Example Code 1
 ```kotlin
 // レシピ登録イベントをリッスンし、不定形レシピの登録のみキャンセルする。
 class RegisterRecipeListener(): Listener {
-  @EventHandler
-  fun RegisterCustomRecipeEvent.onRegister() {
-    if (this.recipe.type == CRecipeType.AMORPHOUS) {
-      this.setCancelled(true)
+    @EventHandler
+    fun RegisterCustomRecipeEvent.onRegister() {
+        if (this.recipe.type == CRecipeType.AMORPHOUS) {
+            this.setCancelled(true)
+        }
     }
-  }
 }
 ```
   
@@ -22,12 +22,12 @@ Example Code 2
 ```kotlin
 // レシピ登録解除イベントをリッスンし、定型レシピの登録解除のみキャンセルする。
 class UnregisterRecipeListener(): Listener {
-  @EventHandler
-  fun UnregisterCustomRecipeEvent.onUnregister() {
-    if (this.recipe.type == CRecipeType.NORMAL) {
-      this.setCancelled(true)
+    @EventHandler
+    fun UnregisterCustomRecipeEvent.onUnregister() {
+        if (this.recipe.type == CRecipeType.NORMAL) {
+            this.setCancelled(true)
+        }
     }
-  }
 }
 ```
 
@@ -44,12 +44,12 @@ Example Code 1
 ```kotlin
 // Shift を押しながらのクラフトのみキャンセル
 class PreCreateCustomItemEventListener(): Listener {
-  @EventHandler
-  fun PreCreateCustomItemEvent.onPreCreate() {
-    if (this.clickType == ClickType.SHIFT_LEFT) {
-      this.setCancelled(true)
+    @EventHandler
+    fun PreCreateCustomItemEvent.onPreCreate() {
+        if (this.clickType == ClickType.SHIFT_LEFT) {
+            this.setCancelled(true)
+        }
     }
-  }
 }
 ```
   
@@ -67,13 +67,12 @@ PreCreateCustomItemEvent の要素に加えて、以下の要素を含みます�
   
 Example Code 1
 ```kotlin
-// 作成者の名前と検索結果をコンソールに出力する
+// 作成者の名前をコンソールに出力する
 class CreateCustomItemEventListener(): Listener {
-  @EventHandler
-  fun CreateCustomItemEvent.onCreateItem() {
-    println("crafter = ${this.player.name}")
-    println("result = ${this.result?.toJson() ?: "null"}")
-  }
+    @EventHandler
+    fun CreateCustomItemEvent.onCreateItem() {
+        println("crafter = ${this.player.name}")
+    }
 }
 ```
 
