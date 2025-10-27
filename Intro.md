@@ -2,6 +2,9 @@
 　CustomCrafter は 1 x 1 から 6 x 6 のレシピを提供するレシピプラグインです。  
 Minecraft 標準のアイテムの種類だけを参照する単純なレシピから、入力されたアイテムが持つデータやプレイヤーが持つデータ、果ては外部のデータベースが持つデータを判定に利用することができるなど今までにない機能を多く利用することができます。  
 
+# Acknowledgement
+This product includes software developed by the IMT Atlantique. 
+
 # Installation
 　CustomCrafter はサーバーの `plugins` ディレクトリに配置するプラグインと、API を提供するライブラリとしての両方で利用します。  
 プラグインとして利用する jar ファイルは GitHub のリリースから取得することができます。  
