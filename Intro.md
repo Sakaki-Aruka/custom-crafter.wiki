@@ -10,8 +10,8 @@ This product includes software developed by the IMT Atlantique.
 プラグインとして利用する jar ファイルは GitHub のリリースから取得することができます。  
 前提プラグインや設定ファイルなどは用意せずにそのまま利用することができます。  
   
-ライブラリとしての　CustomCrafter は JitPack から依存関係として自分のプラグインに組み込むことができます。  
-リンクはこちらから [(JitPack#CustomCrafter)](https://jitpack.io/#Sakaki-Aruka/custom-crafter)
+ライブラリとしての　CustomCrafter は Maven Central から依存関係として自分のプラグインに組み込むことができます。  
+リンクはこちらから [Maven Central (custom-crafter-api)](https://central.sonatype.com/artifact/io.github.sakaki-aruka/custom-crafter-api)
 
 # Recipe in CustomCrafter
 　この Wiki におけるレシピとは基本的に CRecipe インターフェース、またはそれを実装したクラスのことを指し Minecraft オリジナルのレシピとは区別されます。  
