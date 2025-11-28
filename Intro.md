@@ -45,7 +45,7 @@ This product includes software developed by the IMT Atlantique.
 # Events
 　CustomCrafter はレシピを構成する要素以外にも、様々なイベントを提供しています。  
 これらは Bukkit の Event を実装するクラスのため、Minecraft のイベントリスナーを実装するときと同じような形でリスナーを作成することができます。  
-v5.0.8 では以下のイベントを提供しています。イベントの種類に関しては今後のアップデートによって追加される可能性があります。  
+CustomCrafterAPI では以下のイベントを提供しています。イベントの種類に関しては今後のアップデートによって追加される可能性があります。  
 - [レシピの登録](https://github.com/Sakaki-Aruka/custom-crafter/wiki/CustomCrafter-API#registerrecipe)
 - [レシピの登録解除](https://github.com/Sakaki-Aruka/custom-crafter/wiki/CustomCrafter-API#registerrecipe)
 - [レシピ作成直前(キャンセル可)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events#precreatecustomitemevent)
