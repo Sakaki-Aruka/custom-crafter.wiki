@@ -31,23 +31,22 @@ For "Recipe" and the necessary "Materials," there are interfaces named **CRecipe
 For "Result/Product" and "Item Placement," classes named **ResultSupplier** and **CoordinateComponent** are provided, respectively, and these are used for assembly.
 
 Links to the implementation pages for each element are here:
-- [Material](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Material)
-- [Item Placement / Recipe](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Recipe)
-- [Result](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Result)
+- [Material](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Material-(English))
+- [Item Placement / Recipe](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Recipe-(English))
+- [Result](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Result-(English))
 
 # Implementation of extra elements
 As introduced in the section above, CustomCrafter provides various mechanisms that can be used for more advanced processing, such as during item creation.
 Key examples include **CRecipeContainer**, a function executed upon item creation, and **CRecipeFilter**, which allows you to independently create the logic for determining whether items match.
 
 Links to the implementation pages for each element are here:
-- [Function executed upon item creation (CRecipeContainer)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements#crecipecontainer)
-- [Item determination filter (CRecipeFilter)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements#crecipefilter)
+- [Function executed upon item creation (CRecipeContainer)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements-(English)#crecipecontainer)
 
 # Events
 In addition to the elements that constitute a recipe, CustomCrafter also provides various events.
 Since these are classes that implement Bukkit's **Event**, you can create listeners in the same way you would when implementing a Minecraft event listener.
-v5.0.8 provides the following events. The types of events may be added in future updates.
-- [Recipe Registration](https://github.com/Sakaki-Aruka/custom-crafter/wiki/CustomCrafter-API#registerrecipe)
-- [Recipe Unregistration](https://github.com/Sakaki-Aruka/custom-crafter/wiki/CustomCrafter-API#registerrecipe)
-- [Just before Recipe Creation (Cancellable)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events#precreatecustomitemevent)
-- [Recipe Creation](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events#createcustomitemevent)
+CustomCrafterAPI provides the following events. The types of events may be added in future updates.
+- [Recipe Registration](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events-(English)#unregisterrecipe)
+- [Recipe Unregistration](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events-(English)#unregisterrecipe)
+- [Just before Recipe Creation (Cancellable)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events-(English)#precreatecustomitemevent)
+- [Recipe Creation](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events-(English)#createcustomitemevent)
