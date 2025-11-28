@@ -67,10 +67,10 @@ It is permitted to provide products using multiple ResultSuppliers.
 This element is optional and can be set to null.
 In that case, the recipe will not provide any products to the creator.
 
-Details are available on the [Result page](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Result) of this Wiki.
+Details are available on the [Result page](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Result-(English)) of this Wiki.
 
 ### containers
-Details are described on the [Implementation of extra elements](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements) page of this Wiki.
+Details are described on the [Implementation of extra elements](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements-(English)) page of this Wiki.
 
 # Default implementation class of CRecipe
 CustomCrafter provides CRecipeImpl, which implements the CRecipe interface.
@@ -126,7 +126,7 @@ val amorphousRecipe: CRecipe = CRecipeImpl(
 # Register recipes
 To make a defined CRecipe available to players through CustomCrafter, it must be registered via [CustomCrafterAPI#registerRecipe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/register-recipe.html).
 
-As the name suggests, this registers the recipe with CustomCrafter, and as mentioned on the [Events Wiki Page (GitHub Wiki)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events), this is a cancellable event.
+As the name suggests, this registers the recipe with CustomCrafter, and as mentioned on the [Events Wiki Page (GitHub Wiki)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events-(English)), this is a cancellable event.
 Therefore, it may not be completed if cancelled by another plugin using the CustomCrafterAPI.
 
 # Unregister recipes
