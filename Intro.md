@@ -36,17 +36,16 @@ This product includes software developed by the IMT Atlantique.
 
 # Implementation of extra elements
 　上記のセクションで紹介した通り、CustomCrafter にはアイテム作成時などにより高度な処理をするために利用可能な様々な仕組みが用意されています。  
-主なものとしてはアイテム作成時に実行される関数である CRecipeContainer や、アイテムが一致するかどうかの判定を独自に作成することができる CRecipeFilter などがあります。  
+主なものとしてはアイテム作成時に実行される関数である CRecipeContainer があります。  
   
-各要素の実装に関するページへのリンクはこちら
+要素の実装に関するページへのリンクはこちら
 - [アイテム作成時の関数(CRecipeContainer)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements#crecipecontainer)
-- [アイテムの判定フィルタ(CRecipeFilter)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements#crecipefilter)
 
 # Events
 　CustomCrafter はレシピを構成する要素以外にも、様々なイベントを提供しています。  
 これらは Bukkit の Event を実装するクラスのため、Minecraft のイベントリスナーを実装するときと同じような形でリスナーを作成することができます。  
 CustomCrafterAPI では以下のイベントを提供しています。イベントの種類に関しては今後のアップデートによって追加される可能性があります。  
-- [レシピの登録](https://github.com/Sakaki-Aruka/custom-crafter/wiki/CustomCrafter-API#registerrecipe)
-- [レシピの登録解除](https://github.com/Sakaki-Aruka/custom-crafter/wiki/CustomCrafter-API#registerrecipe)
+- [レシピの登録](https://github.com/Sakaki-Aruka/custom-crafter/wiki/CustomCrafter-API)
+- [レシピの登録解除](https://github.com/Sakaki-Aruka/custom-crafter/wiki/CustomCrafter-API)
 - [レシピ作成直前(キャンセル可)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events#precreatecustomitemevent)
 - [レシピ作成](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events#createcustomitemevent)
