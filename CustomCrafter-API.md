@@ -7,7 +7,6 @@ CustomCrafterAPI の情報や動作設定を設定・取得することができ
 - [registerRecipe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/register-recipe.html): CustomCrafterAPI にレシピを登録する
 - [unregisterReicpe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/unregister-recipe.html): CustomCrafterAPI からレシピを登録解除する
 - [hasFullCompatibility](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/has-full-compatibility.html): 引数に指定されたバージョン文字列と現在の CustomCrafterAPI に完全な互換性があるかどうか
-- [getRandomNCoordinates](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/get-random-n-coordinates.html): 与えられたサイズの [CoordinateComponent](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.objects.recipe/-coordinate-component/index.html) を返します
 
 # Preferences
 以下の項目について、設定・取得・デフォルト設定に戻すことができます。
