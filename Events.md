@@ -1,11 +1,11 @@
 # Events
 　CustomCrafter では、いくつかのイベントを Bukkit のイベントと同じように扱えるイベントとして実装しています。  
   
-# (Un)RegisterRecipe
-　レシピを登録、解除する際にイベントが発行されます。  
+# RegisterRecipe
+　レシピを登録する際にイベントが発行されます。  
 このイベントはキャンセル可能です。  
   
-Example Code 1
+Example Code
 ```kotlin
 // レシピ登録イベントをリッスンし、不定形レシピの登録のみキャンセルする。
 class RegisterRecipeListener(): Listener {
@@ -17,8 +17,12 @@ class RegisterRecipeListener(): Listener {
     }
 }
 ```
+
+# UnregisterRecipe
+レシピの登録を解除する際にイベントが発行されます。  
+このイベントはキャンセル可能です。  
   
-Example Code 2
+Example Code
 ```kotlin
 // レシピ登録解除イベントをリッスンし、定型レシピの登録解除のみキャンセルする。
 class UnregisterRecipeListener(): Listener {
@@ -81,10 +85,10 @@ CustomCrafterAPI の変更可能なプロパティが変更された場合にの
 変更前の値と変更後の値を含みます。  
 
 - `propertyName: String`: プロパティの名前
-- `old: Property<T>`: 変更前の値 (T 型)
-- `new: Property<T>`: 変更後の値 (T 型)
+- `oldValue: Property<T>`: 変更前の値 (T 型)
+- `newValue: Property<T>`: 変更後の値 (T 型)
 
-`old` や `new` といった `Property<T>` 型の変数から値を安全に取得するには `PropertyKey<T>` で既に定義されているキーを利用する必要があります。([Property<T>.getOrNull()](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter.api.event/-custom-crafter-a-p-i-properties-change-event/-property/get-or-null.html?query=fun%20%3CS%3E%20getOrNull(key:%20CustomCrafterAPIPropertiesChangeEvent.PropertyKey%3CS%3E):%20S?) /  [PropertyKey<T> (KDoc)](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter.api.event/-custom-crafter-a-p-i-properties-change-event/-property-key/-companion/index.html))
+`oldValue` や `newValue` といった `Property<T>` 型の変数から値を安全に取得するには `PropertyKey<T>` で既に定義されているキーを利用する必要があります。([Property<T>.getOrNull()](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.event/-custom-crafter-a-p-i-properties-change-event/-property/get-or-null.html) /  [PropertyKey<T> (KDoc)](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.event/-custom-crafter-a-p-i-properties-change-event/-property-key/index.html))
 
 Example Code
 ```kotlin
@@ -96,7 +100,7 @@ class APIPropertiesChangeListener(): Listener {
         if (this.propertyName != key.propertyName) {
             return
         }
-        val type: Material = this.new.getOrNull(key) ?: return
+        val type: Material = this.newValue.getOrNull(key) ?: return
         println("Custom Crafter のベースブロックが ${type.name} に変更されました！")
     }
 }
