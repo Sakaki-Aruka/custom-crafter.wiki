@@ -36,10 +36,12 @@ This product includes software developed by the IMT Atlantique.
 
 # Implementation of extra elements
 　上記のセクションで紹介した通り、CustomCrafter にはアイテム作成時などにより高度な処理をするために利用可能な様々な仕組みが用意されています。  
-主なものとしてはアイテム作成時に実行される関数である CRecipeContainer があります。  
+それらを利用することでレシピの検索により細かい条件を設けたり、クラフト画面をプレイヤーごとにカスタムすることが可能です。  
   
 要素の実装に関するページへのリンクはこちら
-- [アイテム作成時の関数(CRecipeContainer)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements#crecipecontainer)
+- [レシピ検索時に実行される関数 (CMatterPredicate)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements#cmatterpredicate)
+- [アイテム作成時の関数 (CRecipeContainer)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements#crecipecontainer)
+- [クラフト画面のカスタマイズ (CraftUIDesigner)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements#craftuidesigner)
 
 # Events
 　CustomCrafter はレシピを構成する要素以外にも、様々なイベントを提供しています。  
