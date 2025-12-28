@@ -9,7 +9,6 @@ You can use the following functions to configure, set, and verify recipes and ot
 - [registerRecipe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/register-recipe.html): Registers a recipe with the CustomCrafterAPI.
 - [unregisterReicpe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/unregister-recipe.html): Unregisters a recipe from the CustomCrafterAPI.
 - [hasFullCompatibility](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/has-full-compatibility.html): Checks if there is full compatibility between the specified version string and the current CustomCrafterAPI.
-- [getRandomNCoordinates](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/get-random-n-coordinates.html): Returns [CoordinateComponent](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.objects.recipe/-coordinate-component/index.html) instances for a given size.
 
 ---
 
