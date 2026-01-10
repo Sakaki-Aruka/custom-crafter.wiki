@@ -1,81 +1,50 @@
 
+
 # Extra elements
 CustomCrafter のレシピでは以下の要素を利用して検索やクラフト画面などをカスタムすることができます。  
-- CRecipeContainer
 - CMatterPredicate
+- CRecipePredicate
 - CraftUIDesigner
-
-# CRecipeContainer
-## Intro
-　CRecipeContainer はアイテム作成時に実行される関数を持ちます。  
-ResultSupplier もアイテム作成時に実行される関数ではありますが、提供される要素や実行条件を細かく指定することができる点が異なります。  
-
-デフォルト実装は [CRecipeContainerImpl](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter%205.0.15-p1/io.github.sakaki_aruka.customcrafter.impl.recipe/-c-recipe-container-impl/index.html) です。
-  
-## Impl
-CRecipeContainer は条件と実行する関数の組み合わせのリストをフィールドに持ちます。  
-```kotlin
-interface CRecipeContainer(
-    val predicate: (CRecioeContainer.Context) -> Boolean,
-    val consumer: (CRecipeContainer.Context) -> Unit
-)
-```   
-
-条件となる `predicate` が実行され、その結果が true であれば `consumer` が実行され、 false のときは 実行されません。  
-predicate と consumer は同じ Context を受け取り Boolean と Unit を返すラムダ関数です。  
-
-- [CRecipeContainer (KDoc)](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter%205.0.15-p1/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe-container/index.html)
-- [CRecipeContainer.Context (KDoc)](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter%205.0.15-p1/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe-container/-context/index.html)
-
-```kotlin
-// Example Code
-val container = CRecipeContainerImpl(
-    predicate: { ctx -> ctx.userID.toString() == "069a79f4-44e9-4726-a5be-fca90e38aaf5" }, // only 'Notch'
-    consumer: { ctx ->
-        Bukkit.getPlayer(ctx.userID)?.giveExpLevels(100)
-    }
-)
-```  
 
 
 # CMatterPredicate
 ## Intro
 　CMatterPredicate は CMatter のチェック時に candidate や数量以外の検査のために利用することができるチェック機能です。  
-コンテキストを受け取り Boolean を返却するラムダ関数 `predicate` を持ちます。  
+コンテキストを受け取り Boolean を返却する `test` 関数のみが定義された関数型インターフェースとなっています。    
 
-- [CMatterPredicate](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter%205.0.15-p1/io.github.sakaki_aruka.customcrafter.api.interfaces.matter/-c-matter-predicate/index.html)
-- [CMatterPredicate.Context](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter%205.0.15-p1/io.github.sakaki_aruka.customcrafter.api.interfaces.matter/-c-matter-predicate/-context/index.html)
+- [CMatterPredicate](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.matter/-c-matter-predicate/index.html)
+- [CMatterPredicate.Context](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.matter/-c-matter-predicate/-context/index.html)
   
 CMatter では  
 ```kotlin
-val predicate: Set<CMatterPredicate>?
+val predicate: Collection<CMatterPredicate>?
 ```  
 のように定義されており、複数の独自条件を指定することができます。  
 複数個の独自条件が指定されている場合は、全てが true にならなければチェックに失敗したと判定します。  
+
+5.0.17 での検索処理非同期化に伴い非同期スレッドから呼び出される場合があります。  
+非同期スレッドから呼び出されているかどうかは `CMatterPredicate.Context` の `isAsync` の値を用いて判定することができます。  
   
 ## Impl
-Context を引数にとり Boolean を返すラムダ関数をフィールドに持ちます。  
-  
-  
 実装例 (エンチャント要素に対する判定を行う。 CEnchantMatterImpl でのデフォルト実装)
 ```kotlin
-		val DEFAULT_ENCHANT_CHECKER = CMatterPredicateImpl { ctx ->
+		val DEFAULT_ENCHANT_CHECKER = CMatterPredicate { ctx ->
 		    if (ctx.input.type.isAir) {
-		        return@CMatterPredicateImpl true
+		        return@CMatterPredicate true
 		    }
 		    val enchantMatter = ctx.matter as? CEnchantMatter
-		        ?: return@CMatterPredicateImpl true
+		        ?: return@CMatterPredicate true
 
 		    if (enchantMatter.enchantComponents.isEmpty()) {
-		        return@CMatterPredicateImpl true
+		        return@CMatterPredicate true
 		    } else if (ctx.input.itemMeta.enchants.isEmpty()) {
-		        return@CMatterPredicateImpl false
+		        return@CMatterPredicate false
 		    }
 
 		    val sources: MutableMap<Enchantment, Int> = mutableMapOf()
 		    ctx.input.enchantments.entries.forEach { (type, level) -> sources[type] = level }
 		    ctx.input.itemMeta.enchants.entries.forEach { (type, level) -> sources[type] = level }
-		    return@CMatterPredicateImpl enchantMatter.enchantComponents.all { component ->
+		    return@CMatterPredicate enchantMatter.enchantComponents.all { component ->
 		        enchantBaseCheck(sources, component)
 		    }
 		}
@@ -92,6 +61,22 @@ Context を引数にとり Boolean を返すラムダ関数をフィールドに
 		    }
 		}
 ```
+
+# CRecipePredicate
+## Intro
+CRecipePredicate はレシピ全体に対する検査に利用することができるチェック機能です。  
+CRecipePredicate.Context を受け取り Boolean を返す `test` 関数のみが定義されている関数型インターフェースです。  
+- [CRecipePredicate](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe-predicate/index.html)
+- [CRecipePredicate.Context](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe-predicate/-context/index.html)   
+  
+CRecipe では
+```kotlin
+val predicates: List<CRecipePredicate>?
+```  
+のように定義されており、複数の独自条件を設定することができます。  
+
+5.0.17 での検索処理非同期化に伴い、非同期スレッドから呼び出されることがあります。  
+`CRecipePredicate.Context` が持つ `isAsync` の値を確認することで非同期スレッドから呼び出されているかどうかを確認することができます。  
 
 # CraftUIDesigner
 ## Intro
