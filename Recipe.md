@@ -1,9 +1,10 @@
 
 
+
 # CRecipe
-　CustomCrafter におけるレシピは [CRecipe](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe/index.html) の実装クラスが用いられます。  
+　CustomCrafter におけるレシピは [CRecipe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe/index.html) の実装クラスが用いられます。  
   
-デフォルトの実装クラスで [CRecipeImpl](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter.api.object.recipe/-c-recipe-impl/index.html) が用意されていますが、複雑な処理を行いたい場合には以下のフィールドとメソッドを実装した独自のクラスを用いることもできます。  
+デフォルトの実装クラスで [CRecipeImpl](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.impl.recipe/-c-recipe-impl/index.html) が用意されていますが、複雑な処理を行いたい場合には以下のフィールドとメソッドを実装した独自のクラスを用いることもできます。  
   
 ## Fields
 ```kotlin
@@ -59,8 +60,8 @@ ooooxx
 
 ### type
 レシピのタイプを示します。  
-- `CRecipeType.NORMAL` : 定形レシピ。items で指定した形の配置が要求される
-- `CRecipeType.AMORPHOUS` : 不定形レシピ。このとき items の CoordinateComponent は適当な値で良い
+- `CRecipe.Type.SHAPED` : 定形レシピ。items で指定した形の配置が要求される
+- `CRecipe.Type.SHAPELESS` : 不定形レシピ。このとき items の CoordinateComponent は適当な値で良い
 
 ### results
 このレシピの成果物を提供する ResultSupplier のリストです。  
@@ -78,12 +79,12 @@ ooooxx
 CustomCrafter は CRecipe インターフェースを実装した CRecipeImpl を用意しています。  
 
 定形、不定形レシピの組み立ての例を以下に示します。  
-## CRecipeType.NORMAL
+## CRecipe.Type.SHAPED
 
 ```kotlin
-val matter: CMatter = CMatterImpl.single(Material.STONE)
-val normalRecipe: CRecipe = CRecipeImpl(
-  name = "normalRecipe",
+val matter: CMatter = CMatterImpl.of(Material.STONE)
+val shapedRecipe: CRecipe = CRecipeImpl(
+  name = "shapedlRecipe",
   items = mapOf(
     CoordinateComponent(0, 0) to matter,
     CoordinateComponent(1, 0) to matter, 
@@ -94,44 +95,78 @@ val normalRecipe: CRecipe = CRecipeImpl(
     CoordinateComponent(1, 2) to matter,
     CoordinateComponent(2, 2) to matter
   ),
-  type = CRecipeType.NORMAL
+  type = CRecipe.Type.SHAPED
 )
 ```
   
 以下のコードは上記のものと同じ CRecipe を組み立てます。  
-([CoordinateComponent#square](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter.api.object.recipe/-coordinate-component/-companion/square.html))
+([CoordinateComponent#square](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.objects.recipe/-coordinate-component/-companion/square.html))
 
 ```kotlin
-val normalRecipe: CRecipe = CRecipeImpl(
-  name = "normalRecipe",
+val shapedRecipe: CRecipe = CRecipeImpl(
+  name = "shapedRecipe",
   items = CoordinateComponent.square(3)
-      .map { c -> c to CMatterImpl.single(Material.STONE) }
+      .map { c -> c to CMatterImpl.of(Material.STONE) }
       .toMap(),
   results = listOf(ResultSupplier.timesSingle(ItemStack(Material.COMMAND_BLOCK))),
-  type = CRecipeType.NORMAL
+  type = CRecipe.Type.SHAPED
+)
+```
+  
+また、CMatter の配置を文字列で指定することも可能です。  
+([CoordinateComponent.recipeMapFromStringList()](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.objects.recipe/-coordinate-component/-companion/recipe-map-from-string-list.html))
+```kotlin
+val stringList: List<String> = listOf(
+    "s,s,s",
+    "s,,s",
+    "s,s,s"
+)
+val relate: Map<String, CMatter> = mapOf(
+    "s" to CMatterImpl.of(Material.STONE)
+)
+val recipeMap = CoordinateComponent.recipeMapFromStringList(stringList, matter)
+val shapedRecipe: CRecipe = CRecipeImpl(
+    name = "shapedRecipe",
+    items = recipeMap
 )
 ```
 
-## CRecipeType.AMORPHOUS
-([CustomCrafterAPI#getrandomNCoordinates](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/get-random-n-coordinates.html))
+## CRecipe.Type.SHAPELESS
+不定形レシピは以下のメソッドを使うことでより容易に作成することができます。  
+### [CRecipeImpl.shapeless()](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.impl.recipe/-c-recipe-impl/-companion/shapeless.html)
+この関数は CMatter を座標と紐付けることなくリストとして渡すことでレシピを構築することができます。
 ```kotlin
-val amorphousRecipe: CRecipe = CRecipeImpl(
-  name = "amorphousRecipe",
-  items = CustomCrafterAPI.getRandomNCoordinates(8)
-      .map { c -> c to CMatterImpl.single(Material.STONE) }
-      .toMap(),
-  results = listOf(ResultSupplier.timesSingle(ItemStack(Material.COMMAND_BLOCK))),
-  type = CRecipeType.AMORPHOUS
+// 丸石 8 個を要求する不定形レシピ
+val shapelessRecipe: CRecipe = CRecipeImpl.shapeless(
+    name = "shapelessRecipe",
+    items = List(8) { CMatterImpl.of(Material.STONE) }
+)
+```
+
+### [CoordinateComponent.getN()](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.objects.recipe/-coordinate-component/-companion/get-n.html)
+この関数は指定された長さの CoordinateComponent のリストを返却します。  
+```kotlin
+// 石 8 個を要求してコマンドブロックを作成する不定形レシピ
+val shapelessRecipe: CRecipe = CRecipeImpl(
+    name = "shapelessRecipe",
+    items = CoordinateComponent.getN(8)
+        .map { c -> c to CMatterImpl.of(Material.STONE) }
+        .toMap(),
+    results = listOf(ResultSupplier.timesSingle(ItemStack.of(Material.COMMAND_BLOCK))),
+    type = CRecipe.Type.SHAPELESS
 )
 ```
 
 # Register recipes
-　定義した CRecipe を CustomCrafter を通してプレイヤーに提供出来るようにするには、 [CustomCrafterAPI#registerRecipe](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/register-recipe.html) から登録する必要があります。  
+　定義した CRecipe を CustomCrafter を通してプレイヤーに提供出来るようにするには、 [CustomCrafterAPI#registerRecipe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/register-recipe.html) から登録する必要があります。  
   
 これは名前の通り CustomCrafter にレシピを登録するものであり、[Event 解説ページ (GitHub Wiki)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events) にも記載されているようにキャンセル可能イベントとなります。  
 そのため CustomCrafterAPI を利用している他のプラグインからのキャンセルにより完了できない可能性があります。  
 
 # Unregister recipes
-　レシピの登録と同じように、 [CustomCrafterAPI#unregisterRecipe](https://sakaki-aruka.github.io/custom-crafter/custom-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/unregister-recipe.html) では登録を解除することができます。  
+　レシピの登録と同じように、 [CustomCrafterAPI#unregisterRecipe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/unregister-recipe.html) では登録を解除することができます。  
   
 この関数も同じようにキャンセル可能イベントであるため、何かしらの理由によってキャンセルされた場合はレシピは削除されず、引き続き利用可能になります。  
+
+また、すべてのレシピを一括で登録解除することも可能です。  
+その場合は [CustomCrafterAPI#unregisterAllRecipes](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/unregister-all-recipes.html) を呼び出します。  
