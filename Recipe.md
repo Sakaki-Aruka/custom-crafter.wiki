@@ -64,7 +64,7 @@ ooooxx
 - `CRecipe.Type.SHAPELESS` : 不定形レシピ。このとき items の CoordinateComponent は適当な値で良い
 
 ### results
-このレシピの成果物を提供する ResultSupplier のリストです。  
+このレシピの成果物を提供する [ResultSupplier](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.result/-result-supplier/index.html) のリストです。  
 複数の ResultSupplier によって成果物を提供することが許可されています。
     
 なお、この要素はオプショナルなため null に設定することも可能です。  
@@ -72,8 +72,11 @@ ooooxx
   
 詳細は当 Wiki の [Result ページ](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Result)に掲載しています。
 
-### containers
-詳細は当 Wiki の [Implementation of extra elements](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements) ページに記載しています。
+### predicates
+このレシピ全体を俯瞰して判定処理を下す [CRecipePredicate](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe-predicate/index.html) のリストです。  
+この要素も results と同じくオプショナルなため null に設定することが可能です。  
+
+詳細は当 Wiki の [Extra elements ページ](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements) に掲載しています。  
 
 # Default implementation class of CRecipe
 CustomCrafter は CRecipe インターフェースを実装した CRecipeImpl を用意しています。  
@@ -158,7 +161,7 @@ val shapelessRecipe: CRecipe = CRecipeImpl(
 ```
 
 # Register recipes
-　定義した CRecipe を CustomCrafter を通してプレイヤーに提供出来るようにするには、 [CustomCrafterAPI#registerRecipe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/register-recipe.html) から登録する必要があります。  
+　定義した CRecipe を CustomCrafterAPI を通してプレイヤーに提供するには、 [CustomCrafterAPI#registerRecipe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/register-recipe.html) から登録する必要があります。  
   
 これは名前の通り CustomCrafter にレシピを登録するものであり、[Event 解説ページ (GitHub Wiki)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events) にも記載されているようにキャンセル可能イベントとなります。  
 そのため CustomCrafterAPI を利用している他のプラグインからのキャンセルにより完了できない可能性があります。  
