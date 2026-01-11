@@ -1,38 +1,36 @@
 # ResultSupplier
-In CustomCrafter, the supplying of the resulting product is handled by the [ResultSupplier interface](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.result/-result-supplier/index.html).
-Like CRecipe, this is an interface, and a default implementation, [ResultSupplierImpl](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.impl.result/-result-supplier-impl/index.html), is provided.
-You can create and use a custom class that implements ResultSupplier if you wish to include additional fields.
+The supply of crafted items in CustomCrafter is handled by [ResultSupplier](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.result/-result-supplier/index.html).
+ResultSupplier is a functional interface and does not have a default implementation class provided by CustomCrafterAPI in the same way `CRecipe` has `CRecipeImpl`.
+It defines a single function called `supply`, which accepts a `ResultSupplier.Context` and returns a `List<ItemStack>`.
 
-ResultSupplier has a field function named `f`, and this function accepts a ResultSupplier.Context and returns a `List<ItemStack>`.
-The returned `List<ItemStack>` is integrated before being provided via `CRecipe.getResults`, etc.
-
-Furthermore, the `list` in `Context` is a mutable list containing all items provided by other ResultSuppliers that have been executed up to this point, allowing you to delete specific items.
+If you need to include additional fields or logic, you can create and use a class that implements ResultSupplier.
 
 ---
 
 Example Code 1
 ```kotlin
-val result = ResultSupplierImpl { context ->
+val result = ResultSupplier { context ->
     if (context.crafterID == UUID.fromString("069a79f4-44e9-4726-a5be-fca90e38aaf5")) {
         // only for Notch
         listOf(ItemStack(Material.ENCHANTED_GOLDEN_APPLE))
-    }  else emptyList()
+    } else emptyList()
 }
 ```
 
 ---
+
 Example Code 2
 
-If you want to provide a specified ItemStack only once per craft, ignoring `shiftClicked` and `calledTimes` in the `Context`, you can use [ResultSupplierImpl#single](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.impl.result/-result-supplier-impl/-companion/single.html).
+If you want to provide the specified ItemStack only once per craft, ignoring the `shiftClicked` and `calledTimes` values in the `Context`, you can use [ResultSupplier#single](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.result/-result-supplier/-companion/single.html).
 ```kotlin
-val result = ResultSupplierImpl.single(
+val result = ResultSupplier.single(
     ItemStack(Material.ENCHANTED_GOLDEN_APPLE)
 )
 ```
 
 Example Code 2-1
 ```kotlin
-val result = ResultSupplierImpl.single(
+val result = ResultSupplier.single(
     ItemStack(Material.ENCHANTED_GOLDEN_APPLE)
 )
 
@@ -43,44 +41,46 @@ val recipe: CRecipe = CRecipeImpl(
         CoordinateComponent(1, 0) to CMatterImpl.single(Material.GOLD_INGOT)
     ),
     results = listOf(result),
-    type = CRecipeType.NORMAL
+    type = CRecipe.Type.SHAPED
 )
 ```
-For the recipe above, if the input items are as follows and the player crafts while holding Shift:
+If the following items are input for the recipe above and the player crafts while holding Shift:
 ```kotlin
 val input: Map<CoordinateComponent, ItemStack> = mapOf(
     CoordinateComponent(0, 0) to ItemStack(Material.APPLE, 64),
     CoordinateComponent(1, 0) to ItemStack(Material.GOLD_INGOT, 32)
 )
 ```
-The `shiftClicked` and `calledTimes` in ResultSupplier.Context will be:
-- `shiftClicked` = true
-- `calledTimes` = 32
+The `shiftClicked` and `calledTimes` values in `ResultSupplier.Context` will be as follows:
+- `shiftClicked = true`
+- `calledTimes = 32`
 
-However, because the ResultSupplier created by `ResultSupplierImpl#single` ignores `shiftClicked` and `calledTimes`, the item provided will be one ENCHANTED_GOLDEN_APPLE with an amount of 1.
+However, since a ResultSupplier created via `ResultSupplier#single` does not consider `shiftClicked` or `calledTimes`, the provided item will be a single ENCHANTED_GOLDEN_APPLE (amount: 1).
 
 ---
 
 Example Code 3
 
-To construct a process that provides items while considering the number of calls based on `shiftClicked` and `calledTimes` from `Context`, you can use [ResultSupplierImpl#timesSingle](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.impl.result/-result-supplier-impl/-companion/times-single.html).
+To build a process that grants items while accounting for the `shiftClicked` and `calledTimes` values in the `Context`, you can use [ResultSupplier#timesSingle](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.result/-result-supplier/-companion/times-single.html).
 ```kotlin
-val result = ResultSupplierImpl.timesSingle(ItemStack(Material.ENCHANTED_GOLDEN_APPLE))
+val result = ResultSupplier.timesSingle(ItemStack(Material.ENCHANTED_GOLDEN_APPLE))
 ```
-If you replace the `result` in Example Code 2-1's recipe with the one from Example Code 3 and provide the same input, ResultSupplier will consider `shiftClicked` and `calledTimes`, providing one ENCHANTED_GOLDEN_APPLE with an amount of 32.
+
+If you replace the `result` in Example Code 2-1 with the one from Example Code 3 and provide the same input, the ResultSupplier will provide 32 ENCHANTED_GOLDEN_APPLEs, as it now considers `shiftClicked` and `calledTimes`.
 
 # Context
-The class that holds information provided to the ResultSupplier.
-It cannot be initialized by the user side.  
-
-[ResultSupplier.Context](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.result/-result-supplier/-context/index.html)
+This class contains the information provided to the ResultSupplier.
 
 ## ResultSupplier.Context
-- `recipe: CRecipe`: The CRecipe that possesses this ResultSupplier.
-- `crafterID: UUID`: The ID of the player attempting to create this recipe.
-- `relation: MappedRelation`: The mapping between the recipe placement and the input item placement.
-- `mapped: Map<CoordinateComponent, ItemStacK>`: The arrangement of input items and the actual item entities (ItemStack).
-- `shiftClicked: Boolean`: Whether the player crafted while holding Shift.
-- `calledTimes: Int`: Only when `shiftClicked = true`, the minimum number of crafts possible is assigned.
-- `list: List<ItemStack>`: A list of items provided by other ResultSuppliers up to the point this ResultSupplier is executed.
-- `isMultipleDisplayCall: Boolean`: Whether or not this call was made by the "all candidates display system."
+- `recipe: CRecipe`: The `CRecipe` that owns this ResultSupplier.
+- `crafterID: UUID`: The UUID of the player attempting to craft the recipe.
+- `relation: MappedRelation`: The mapping between the recipe's layout and the input item arrangement.
+- `mapped: Map<CoordinateComponent, ItemStack>`: The input item arrangement and the actual `ItemStack` instances.
+- `shiftClicked: Boolean`: Whether the player held the Shift key while crafting.
+- `calledTimes: Int`: Assigned the maximum possible craftable amount only when `shiftClicked = true`.
+- `isMultipleDisplayCall: Boolean`: Whether the call originated from the "all candidates display" system.
+- `isAsync: Boolean`: Whether this process is being executed asynchronously.
+
+If `isAsync` is true, do not attempt to retrieve World or Player information within the ResultSupplier logic. The Bukkit API will throw an exception for accessing these from an asynchronous thread.
+
+Since version 5.0.17, item creation from both the standard crafting screen and the candidates display screen is performed asynchronously, so `isAsync = true` will be the case in most scenarios. Please be very careful regarding this point when writing your processing logic.
