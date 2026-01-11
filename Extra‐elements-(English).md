@@ -1,76 +1,46 @@
-# Extra elements
-In CustomCrafter recipes, you can use the following elements to customize search logic, crafting interfaces, and more:
-- CRecipeContainer
+# Extra Elements
+In CustomCrafter recipes, you can use the following elements to customize search logic and the crafting interface:
 - CMatterPredicate
+- CRecipePredicate
 - CraftUIDesigner
 
-# CRecipeContainer
-## Intro
-`CRecipeContainer` holds functions that are executed during item creation.  
-While `ResultSupplier` also runs functions at creation time, `CRecipeContainer` differs by allowing you to specify the provided elements and execution conditions in much finer detail.
-
-The default implementation is [CRecipeContainerImpl](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter%205.0.15-p1/io.github.sakaki_aruka.customcrafter.impl.recipe/-c-recipe-container-impl/index.html).
-
-## Impl
-`CRecipeContainer` contains a list of pairs consisting of a condition and a function to execute.
-```kotlin
-interface CRecipeContainer(
-    val predicate: (CRecipeContainer.Context) -> Boolean,
-    val consumer: (CRecipeContainer.Context) -> Unit
-)
-```
-
-The `predicate` (condition) is executed; if the result is `true`, the `consumer` is executed. If it is `false`, the consumer is skipped. Both the predicate and consumer receive the same `Context` and return `Boolean` and `Unit` respectively.
-
-- [CRecipeContainer (KDoc)](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter%205.0.15-p1/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe-container/index.html)
-- [CRecipeContainer.Context (KDoc)](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter%205.0.15-p1/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe-container/-context/index.html)
-
-```kotlin
-// Example Code
-val container = CRecipeContainerImpl(
-    predicate = { ctx -> ctx.userID.toString() == "069a79f4-44e9-4726-a5be-fca90e38aaf5" }, // only 'Notch'
-    consumer = { ctx ->
-        Bukkit.getPlayer(ctx.userID)?.giveExpLevels(100)
-    }
-)
-```
-
+---
 
 # CMatterPredicate
 ## Intro
-`CMatterPredicate` is a checking feature used during `CMatter` validation for inspections other than item candidates or quantities. It holds a lambda function `predicate` that receives a context and returns a `Boolean`.
+`CMatterPredicate` is a check function used to verify a `CMatter` beyond just the candidate type or quantity. It is a functional interface that defines a single `test` function, which accepts a context and returns a `Boolean`.
 
-- [CMatterPredicate](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter%205.0.15-p1/io.github.sakaki_aruka.customcrafter.api.interfaces.matter/-c-matter-predicate/index.html)
-- [CMatterPredicate.Context](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter%205.0.15-p1/io.github.sakaki_aruka.customcrafter.api.interfaces.matter/-c-matter-predicate/-context/index.html)
+- [CMatterPredicate](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.matter/-c-matter-predicate/index.html)
+- [CMatterPredicate.Context](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.matter/-c-matter-predicate/-context/index.html)
 
-In `CMatter`, it is defined as:
+In `CMatter`, it is defined as follows:
 ```kotlin
-val predicate: Set<CMatterPredicate>?
+val predicate: Collection<CMatterPredicate>?
 ```
-This allows you to specify multiple unique conditions. If multiple conditions are specified, the check is considered failed unless all of them return `true`.
+This allows you to specify multiple custom conditions. If multiple conditions are provided, the check will only pass if all of them return `true`.
+
+With the introduction of asynchronous search in version 5.0.17, this may be called from an asynchronous thread. You can determine whether it is being called from an async thread by checking the `isAsync` value in `CMatterPredicate.Context`.
 
 ## Impl
-It contains a lambda function field that takes a `Context` as an argument and returns a `Boolean`.
-
-Implementation Example (Checks for enchantment elements; default implementation in `CEnchantMatterImpl`):
+Implementation example (performing checks on enchantment elements; default implementation in `CEnchantMatterImpl`):
 ```kotlin
-        val DEFAULT_ENCHANT_CHECKER = CMatterPredicateImpl { ctx ->
+        val DEFAULT_ENCHANT_CHECKER = CMatterPredicate { ctx ->
             if (ctx.input.type.isAir) {
-                return@CMatterPredicateImpl true
+                return@CMatterPredicate true
             }
             val enchantMatter = ctx.matter as? CEnchantMatter
-                ?: return@CMatterPredicateImpl true
+                ?: return@CMatterPredicate true
 
             if (enchantMatter.enchantComponents.isEmpty()) {
-                return@CMatterPredicateImpl true
+                return@CMatterPredicate true
             } else if (ctx.input.itemMeta.enchants.isEmpty()) {
-                return@CMatterPredicateImpl false
+                return@CMatterPredicate false
             }
 
             val sources: MutableMap<Enchantment, Int> = mutableMapOf()
             ctx.input.enchantments.entries.forEach { (type, level) -> sources[type] = level }
             ctx.input.itemMeta.enchants.entries.forEach { (type, level) -> sources[type] = level }
-            return@CMatterPredicateImpl enchantMatter.enchantComponents.all { component ->
+            return@CMatterPredicate enchantMatter.enchantComponents.all { component ->
                 enchantBaseCheck(sources, component)
             }
         }
@@ -88,22 +58,39 @@ Implementation Example (Checks for enchantment elements; default implementation 
         }
 ```
 
+---
+
+# CRecipePredicate
+## Intro
+`CRecipePredicate` is a check function used to verify the recipe as a whole. It is a functional interface that defines a `test` function, which receives a `CRecipePredicate.Context` and returns a `Boolean`.
+
+- [CRecipePredicate](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe-predicate/index.html)
+- [CRecipePredicate.Context](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe-predicate/-context/index.html)   
+
+In `CRecipe`, it is defined as:
+```kotlin
+val predicates: List<CRecipePredicate>?
+```
+This allows you to set multiple custom conditions.
+
+As of version 5.0.17, due to asynchronous searching, this may be called from an async thread. You can verify this by checking the `isAsync` property in `CRecipePredicate.Context`.
+
+---
+
 # CraftUIDesigner
 ## Intro
-[CraftUIDesigner](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.ui/-craft-u-i-designer/index.html) allows you to customize the crafting interface.
-You can configure the following elements:
-- Crafting screen title
-- Slot number where the result is placed
-- Slot number for the "craft" button and the item displayed there
-- Slot numbers for background/empty slots and the items displayed there
+[CraftUIDesigner](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.ui/-craft-u-i-designer/index.html) allows you to customize the crafting interface. You can configure the following elements:
+- The title of the crafting screen.
+- The slot index where the result is placed.
+- The slot index and the item used for the "make" button (clicked to craft).
+- The slot indices and the items used for empty/background slots.
 
-All the above elements receive a context and return content, enabling you to customize the crafting screen for each individual player.
+All the above elements receive a context and return content, allowing you to customize the crafting screen on a per-player basis.
 
 To apply changes, use [CustomCrafterAPI#setCraftUIDesigner](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/set-craft-u-i-designer.html).
 
 ## Impl
-
-Implementation Example (Default UI):
+Implementation example (Default UI):
 ```kotlin
         const val RESULT_SLOT = 44
         const val MAKE_BUTTON = 35
