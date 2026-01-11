@@ -1,7 +1,7 @@
 # CRecipe
-Recipes in CustomCrafter use classes that implement the [CRecipe interface](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe/index.html).
+In CustomCrafter, recipes are represented by implementation classes of the [CRecipe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe/index.html) interface.
 
-The default implementation class [CRecipeImpl](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.impl.recipe/-c-recipe-impl/index.html) is provided, but you can also use your own custom class that implements the following fields and methods if you need complex processing.
+While the default implementation [CRecipeImpl](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.impl.recipe/-c-recipe-impl/index.html) is provided, you can also create your own custom classes implementing the following fields and methods for more complex processing.
 
 ## Fields
 ```kotlin
@@ -11,14 +11,14 @@ The default implementation class [CRecipeImpl](https://sakaki-aruka.github.io/cu
     val containers: List<CRecipeContainer>?
     val results: List<ResultSupplier>?
 ```
+
 ### name
-Used for display in some features.
-Duplication is not an issue, but using unique names is recommended for better identification.
+Used for display in certain features. While duplicate names are technically allowed, it is highly recommended to use unique names for better identifiability.
 
 ### items
-Represents the item placement using a combination of a CoordinateComponent, which indicates the coordinates within the 6x6 crafting area, and a Material (CMatter).
+This represents the arrangement of items using a combination of `CoordinateComponent` (which indicates coordinates in the 6x6 crafting area) and `CMatter` (the ingredients).
 
-The crafting area uses coordinates where the top-left is (0, 0) and the bottom-right is (5, 5).
+The coordinates range from (0, 0) at the top-left to (5, 5) at the bottom-right of the crafting area.
 ```
 (0,0) (1,0) (2,0) (3,0) (4,0) (5,0)
 (0,1) (1,1) (2,1) (3,1) (4,1) (5,1)
@@ -30,11 +30,11 @@ The crafting area uses coordinates where the top-left is (0, 0) and the bottom-r
 
 ---
 
-Note that the definition:
+Note that a pattern like:
 ```
-(0,0) (1,0) (1,0) (1,1)
+(0,0) (1,0) (0,1) (1,1) 
 ```
-is **not** considered a match only for the 'x' area in:
+does not only match the top-left `x` area of the grid:
 ```
 xxoooo
 xxoooo
@@ -43,8 +43,7 @@ oooooo
 oooooo
 oooooo
 ```
-Instead, a match is recognized if the arrangement (shape) is identical.
-Therefore, the 'x' area in:
+Instead, a match is determined as long as the relative arrangement is identical. Therefore, the following `x` area:
 ```
 oooooo
 oooooo
@@ -53,83 +52,122 @@ oooooo
 ooooxx
 ooooxx
 ```
-is also considered to match the first four coordinates.
+is also considered a match for the same four relative coordinates.
 
 ### type
-Indicates the recipe type.
-- `CRecipeType.NORMAL`: Shaped recipe. Requires the exact arrangement specified in `items`.
-- `CRecipeType.AMORPHOUS`: Shapeless recipe. The CoordinateComponent values in `items` can be arbitrary in this case.
+Indicates the type of the recipe.
+* `CRecipe.Type.SHAPED`: A shaped recipe. Requires the specific arrangement defined in `items`.
+* `CRecipe.Type.SHAPELESS`: A shapeless recipe. In this case, the `CoordinateComponent` values in `items` can be arbitrary.
 
 ### results
-A list of ResultSuppliers that provide the products of this recipe.
-It is permitted to provide products using multiple ResultSuppliers.
+A list of [ResultSupplier](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.result/-result-supplier/index.html) that provides the outputs for this recipe. 
+Providing outputs via multiple `ResultSupplier` instances is permitted.
 
-This element is optional and can be set to null.
-In that case, the recipe will not provide any products to the creator.
+Since this element is optional, it can be set to `null`. In that case, the recipe will not provide any output to the crafter.
 
 Details are available on the [Result page](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Result-(English)) of this Wiki.
 
-### containers
-Details are described on the [Implementation of extra elements](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements-(English)) page of this Wiki.
+### predicates
+A list of [CRecipePredicate](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.interfaces.recipe/-c-recipe-predicate/index.html) used to evaluate and judge the entire recipe as a whole.
+Like `results`, this element is optional and can be set to `null`.
 
-# Default implementation class of CRecipe
-CustomCrafter provides CRecipeImpl, which implements the CRecipe interface.
+Details are available on the [Extra elements page](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Extra%E2%80%90elements-(English)) of this Wiki.
 
-Examples of assembling shaped and shapeless recipes are shown below.
-## CRecipeType.NORMAL
+---
+
+# Default Implementation Class: CRecipeImpl
+CustomCrafter provides `CRecipeImpl` as the standard implementation of the `CRecipe` interface.
+
+Below are examples of how to assemble shaped and shapeless recipes.
+
+## CRecipe.Type.SHAPED
 
 ```kotlin
-val matter: CMatter = CMatterImpl.single(Material.STONE)
-val normalRecipe: CRecipe = CRecipeImpl(
-    name = "normalRecipe",
-    items = mapOf(
-        CoordinateComponent(0, 0) to matter,
-        CoordinateComponent(1, 0) to matter,
-        CoordinateComponent(2, 0) to matter,
-        CoordinateComponent(0, 1) to matter,
-        CoordinateComponent(2, 1) to matter,
-        CoordinateComponent(0, 2) to matter,
-        CoordinateComponent(1, 2) to matter,
-        CoordinateComponent(2, 2) to matter
-    ),
-    type = CRecipeType.NORMAL
+val matter: CMatter = CMatterImpl.of(Material.STONE)
+val shapedRecipe: CRecipe = CRecipeImpl(
+  name = "shapedRecipe",
+  items = mapOf(
+    CoordinateComponent(0, 0) to matter,
+    CoordinateComponent(1, 0) to matter, 
+    CoordinateComponent(2, 0) to matter, 
+    CoordinateComponent(0, 1) to matter,
+    CoordinateComponent(2, 1) to matter,
+    CoordinateComponent(0, 2) to matter,
+    CoordinateComponent(1, 2) to matter,
+    CoordinateComponent(2, 2) to matter
+  ),
+  type = CRecipe.Type.SHAPED
 )
 ```
 
-The following code assembles the same CRecipe as the one above.
-([CoordinateComponent#square](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.objects.recipe/-coordinate-component/-companion/square.html))
+The following code assembles the same `CRecipe` as above using [CoordinateComponent#square](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.objects.recipe/-coordinate-component/-companion/square.html):
 
 ```kotlin
-val normalRecipe: CRecipe = CRecipeImpl(
-    name = "normalRecipe",
-    items = CoordinateComponent.square(3)
-        .map { c -> c to CMatterImpl.single(Material.STONE) }
+val shapedRecipe: CRecipe = CRecipeImpl(
+  name = "shapedRecipe",
+  items = CoordinateComponent.square(3)
+      .map { c -> c to CMatterImpl.of(Material.STONE) }
+      .toMap(),
+  results = listOf(ResultSupplier.timesSingle(ItemStack(Material.COMMAND_BLOCK))),
+  type = CRecipe.Type.SHAPED
+)
+```
+
+You can also specify the `CMatter` arrangement using a list of strings:
+([CoordinateComponent.recipeMapFromStringList()](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.objects.recipe/-coordinate-component/-companion/recipe-map-from-string-list.html))
+```kotlin
+val stringList: List<String> = listOf(
+    "s,s,s",
+    "s,,s",
+    "s,s,s"
+)
+val relate: Map<String, CMatter> = mapOf(
+    "s" to CMatterImpl.of(Material.STONE)
+)
+val recipeMap = CoordinateComponent.recipeMapFromStringList(stringList, relate)
+val shapedRecipe: CRecipe = CRecipeImpl(
+    name = "shapedRecipe",
+    items = recipeMap
+)
+```
+
+## CRecipe.Type.SHAPELESS
+Shapeless recipes can be created more easily using the following methods:
+
+### [CRecipeImpl.shapeless()](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.impl.recipe/-c-recipe-impl/-companion/shapeless.html)
+This function constructs a recipe by passing a list of `CMatter` without having to bind them to specific coordinates.
+```kotlin
+// A shapeless recipe requiring 8 Cobblestones
+val shapelessRecipe: CRecipe = CRecipeImpl.shapeless(
+    name = "shapelessRecipe",
+    items = List(8) { CMatterImpl.of(Material.STONE) }
+)
+```
+
+### [CoordinateComponent.getN()](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter.api.objects.recipe/-coordinate-component/-companion/get-n.html)
+This function returns a list of `CoordinateComponent` of a specified length.
+```kotlin
+// A shapeless recipe requiring 8 Stones to create a Command Block
+val shapelessRecipe: CRecipe = CRecipeImpl(
+    name = "shapelessRecipe",
+    items = CoordinateComponent.getN(8)
+        .map { c -> c to CMatterImpl.of(Material.STONE) }
         .toMap(),
-    results = listOf(ResultSupplier.timesSingle(ItemStack(Material.COMMAND_BLOCK))),
-    type = CRecipeType.NORMAL
+    results = listOf(ResultSupplier.timesSingle(ItemStack.of(Material.COMMAND_BLOCK))),
+    type = CRecipe.Type.SHAPELESS
 )
 ```
 
-## CRecipeType.AMORPHOUS
-([CustomCrafterAPI#getRandomNCoordinates](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/get-random-n-coordinates.html))
-```kotlin
-val amorphousRecipe: CRecipe = CRecipeImpl(
-    name = "amorphousRecipe",
-    items = CustomCrafterAPI.getRandomNCoordinates(8)
-        .map { c -> c to CMatterImpl.single(Material.STONE) }
-        .toMap(),
-    results = listOf(ResultSupplier.timesSingle(ItemStack(Material.COMMAND_BLOCK))),
-    type = CRecipeType.AMORPHOUS
-)
-```
+---
 
-# Register recipes
-To make a defined CRecipe available to players through CustomCrafter, it must be registered via [CustomCrafterAPI#registerRecipe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/register-recipe.html).
+# Registering Recipes
+To provide defined `CRecipe` instances to players, you must register them via [CustomCrafterAPI#registerRecipe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/register-recipe.html).
 
-As the name suggests, this registers the recipe with CustomCrafter, and as mentioned on the [Events Wiki Page (GitHub Wiki)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events-(English)), this is a cancellable event.
-Therefore, it may not be completed if cancelled by another plugin using the CustomCrafterAPI.
+As mentioned on the [Events page (GitHub Wiki)](https://github.com/Sakaki-Aruka/custom-crafter/wiki/Events-(English)), this registration process triggers a cancellable event. Therefore, it may fail if another plugin using CustomCrafterAPI cancels the event.
 
-# Unregister recipes
-Similar to recipe registration, you can unregister a recipe using [CustomCrafterAPI#unregisterRecipe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/unregister-recipe.html).
+# Unregistering Recipes
+Similarly, you can remove registered recipes using [CustomCrafterAPI#unregisterRecipe](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/unregister-recipe.html).
 
-Since this function is also a cancellable event, if it is cancelled for any reason, the recipe will not be removed and will remain available.
+This function also triggers a cancellable event. If cancelled for any reason, the recipe will not be deleted and will remain available for use.
+
+You can also unregister all recipes at once by calling [CustomCrafterAPI#unregisterAllRecipes](https://sakaki-aruka.github.io/custom-crafter/-custom_-crafter/io.github.sakaki_aruka.customcrafter/-custom-crafter-a-p-i/unregister-all-recipes.html).
