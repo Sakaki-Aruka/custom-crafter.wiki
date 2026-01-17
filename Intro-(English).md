@@ -23,22 +23,25 @@ The features provided by CustomCrafter standalone are as follows:
 - Commands to open the CustomCrafter interface (disabled by default; available via permission settings).
 
 ## Plugin
-The JAR file for use as a plugin can be obtained from GitHub Releases, Modrinth, and other sources. 
-Additionally, from version 5.0.15 onwards, the **MCKotlin** plugin is required for server execution.
-- [MCKotlin on Modrinth](https://modrinth.com/plugin/mckotlin/version/DChEjX7z)
+The jar file for use as a plugin can be obtained from GitHub Releases or Modrinth.  
+[Modrinth Page](https://modrinth.com/plugin/custom-crafter-api)  
 
-When using the plugin, please place both the CustomCrafter and MCKotlin JAR files into the `plugins` directory before starting the server. CustomCrafter will not load if the MCKotlin plugin is missing.
+To use it, place both the CustomCrafter jar and your recipe implementation plugin jar into the `plugins` directory, then start the server.
 
 ## Library  
 ### License
 CustomCrafter is provided under the MIT License.   
 
 ### Dependency
-As a library, CustomCrafter can be integrated into your plugin as a dependency via Maven Central. 
+As a library, CustomCrafter can be integrated into your project as a dependency via Maven Central.  
 Link: [Maven Central (custom-crafter-api)](https://central.sonatype.com/artifact/io.github.sakaki-aruka/custom-crafter-api)  
 
-Since CustomCrafter manages recipe registration and unregistration in a centralized location, it is intended to be provided at runtime. Therefore, you must set the dependency scope appropriately: `provided` for Maven or `compileOnly` for Gradle.
+Because CustomCrafter must manage the registration and unregistration of recipes in a single location, it expects the dependency to be provided at runtime. Therefore, you must set the dependency scope appropriately.  
+Use `provided` for Maven or `compileOnly` for Gradle.
 
+If you are implementing a plugin using CustomCrafter in Kotlin, the Kotlin Standard Library (`kotlin-stdlib`) must also be provided at runtime.  
+(This is because CustomCrafter is implemented in Kotlin and is configured to load `kotlin-stdlib` when the server starts.)  
+Please use `provided` (Maven) or `compileOnly` (Gradle) for this as well.
 ### API
 CustomCrafter provides various APIs for extended recipes. By configuring them correctly, you can handle post-crafting processes or utilize only the search logic.
 
