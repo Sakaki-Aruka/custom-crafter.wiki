@@ -1,4 +1,5 @@
 
+
 # CustomCrafter
 　CustomCrafter は 1 x 1 から 6 x 6 のレシピを提供するレシピプラグインです。  
 Minecraft 標準のアイテムの種類だけを参照する単純なレシピから、入力されたアイテムが持つデータやプレイヤーが持つデータ、果ては外部のデータベースが持つデータを判定に利用することができるなど今までにない機能を多く利用することができます。  
@@ -27,11 +28,9 @@ CustomCrafter 単体で提供される機能は以下のとおりになります
 
 ## Plugin
 プラグインとして利用する jar ファイルは GitHub のリリースや Modrinth などから取得することができます。  
-また、バージョン 5.0.15 からはサーバーでの実行に MCKotlin というプラグインが必要になりました。  
-- [MCKotlin on Modrinth](https://modrinth.com/plugin/mckotlin/version/DChEjX7z)
+[Modrinth ページ](https://modrinth.com/plugin/custom-crafter-api)  
 
-利用時は CustomCrafter と MCKotlin それぞれの jar ファイルを `plugins` ディレクトリに配置してからサーバーを起動するようにしてください。  
-MCKotlin プラグインが存在しない場合、 CustomCrafter はサーバー起動時に読み込まれません。  
+利用時は CustomCrafter とレシピを実装したプラグインの jar ファイルを `plugins` ディレクトリに配置してからサーバーを起動してください。  
  
 ## Library  
 ### License
@@ -41,8 +40,12 @@ CustomCrafter は MIT ライセンスのもと提供されています。
 ライブラリとしての　CustomCrafter は Maven Central から依存関係として自分のプラグインに組み込むことができます。  
 リンクはこちらから [Maven Central (custom-crafter-api)](https://central.sonatype.com/artifact/io.github.sakaki-aruka/custom-crafter-api)  
 
-なお CustomCrafter はレシピの登録・解除を 1 ヶ所で管理しなければいけない都合上、実行時に依存関係が提供される形を取るため依存関係のスコープを適切に設定する必要があります。  
+なお CustomCrafter はレシピの登録・解除を 1 ヶ所で管理しなければいけない都合から、実行時に依存関係が提供される形を取ります。そのため依存関係のスコープを適切に設定する必要があります。  
 Maven では `provided`, Gradle では `compileOnly` が適切なスコープとなります。  
+
+CustomCrafter を利用するプラグインを Kotlin で実装する場合には、 Kotlin 標準ライブラリ (kotlin-stdlib) も実行時に依存関係が提供される形を取らなければいけません。  
+(CustomCrafter が Kotlin で実装されており、サーバー起動時に kotlin-stdlib をロードするよう指定しているため)
+こちらも Maven では `provided`, Gradle では `compileOnly` を利用してください。  
 
 ### API
 CustomCrafter は拡張レシピのための様々な API を提供します。  
